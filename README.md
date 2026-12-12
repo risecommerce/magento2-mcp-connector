@@ -25,7 +25,7 @@
 
 | AI assistants and agents | Coding agents and IDEs | Automation and SDKs |
 |---|---|---|
-| Claude (web, Desktop, mobile)<br>ChatGPT<br>**Manus**<br>Devin<br>Microsoft Copilot Studio<br>Mistral Work<br>Raycast<br>Goose | Claude Code · OpenAI Codex<br>Cursor · Windsurf<br>GitHub Copilot (VS Code agent mode)<br>Gemini CLI · Gemini Code Assist<br>JetBrains AI Assistant · Junie<br>Zed · Cline · Kilo Code · Continue<br>Kimi Code · Grok Build · OpenCode<br>Mistral Vibe · Pi · fx · LM Studio | n8n<br>OpenAI Agents SDK / Responses API<br>Anthropic SDK<br>LangChain · LlamaIndex · Vercel AI SDK<br>MCP Inspector |
+| Claude (web, Desktop, mobile)<br>ChatGPT<br>**Manus**<br>Devin<br>Microsoft Copilot Studio<br>Mistral Work<br>Raycast<br>Goose | Claude Code · OpenAI Codex<br>Cursor · Windsurf<br>GitHub Copilot (VS Code agent mode)<br>Gemini CLI · Gemini Code Assist<br>JetBrains AI Assistant · Junie<br>Zed · Cline · Kilo Code · Continue<br>Kimi Code · Grok AI · OpenCode<br>Mistral Vibe · Pi · fx · LM Studio | n8n<br>OpenAI Agents SDK / Responses API<br>Anthropic SDK<br>LangChain · LlamaIndex · Vercel AI SDK<br>MCP Inspector |
 
 <p align="center"><i>…and any other client that supports remote MCP servers. <a href="#-works-with-these-ai-platforms">See how each one connects ↓</a></i></p>
 
@@ -943,6 +943,7 @@ Found a bug, have a feature idea or want to help? Open an issue or pull request.
 
 Risecommerce Magento 2 MCP is one of a family of Magento 2 extensions and tools built by Risecommerce. **For more extensions and tools like this, visit [risecommerce.com/store/magento-2-extensions.html](https://risecommerce.com/store/magento-2-extensions.html).**
 
+Tested with  Grok AI 11th Dec 2026 With Magento 2.4.x-px
 ---
 
 <p align="center">
