@@ -34,6 +34,7 @@ class CatalogToolsDiscoveryTest extends McpTestCase
         'catalog.product.create',
         'catalog.product.update',
         'catalog.product.delete',
+        'catalog.product.category.update',
         'catalog.category.create',
         'catalog.category.update',
         'catalog.category.delete',

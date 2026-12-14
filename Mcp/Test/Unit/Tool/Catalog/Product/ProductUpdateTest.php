@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Risecommerce\Mcp\Test\Unit\Tool\Catalog\Product;
 
 use Risecommerce\Mcp\Model\CatalogEntityFinder;
+use Risecommerce\Mcp\Model\ProductCategoryLinker;
 use Risecommerce\Mcp\Tool\Catalog\Product\ProductFieldApplier;
 use Risecommerce\Mcp\Tool\Catalog\Product\ProductUpdate;
 use Magento\Catalog\Api\CategoryRepositoryInterface;
@@ -50,7 +51,8 @@ class ProductUpdateTest extends TestCase
             ),
             $this->productRepository,
             $this->fieldApplier,
-            $this->storeManager
+            $this->storeManager,
+            $this->createMock(ProductCategoryLinker::class)
         );
     }
 

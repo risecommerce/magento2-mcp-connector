@@ -19,6 +19,7 @@ use Risecommerce\Mcp\Model\Tool\Schema\Schema;
 use Risecommerce\Mcp\Model\Tool\ToolResult;
 use Risecommerce\Mcp\Model\Tool\WriteMode;
 use Risecommerce\Mcp\Model\CatalogEntityFinder;
+use Risecommerce\Mcp\Model\ProductCategoryLinker;
 use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Catalog\Model\Product;
 use Magento\Framework\Exception\LocalizedException;
@@ -41,12 +42,14 @@ class ProductUpdate implements ToolInterface, UnderlyingAclAwareInterface
      * @param ProductRepositoryInterface $productRepository
      * @param ProductFieldApplier $fieldApplier
      * @param StoreManagerInterface $storeManager
+     * @param ProductCategoryLinker $categoryLinker
      */
     public function __construct(
         private readonly CatalogEntityFinder $entityFinder,
         private readonly ProductRepositoryInterface $productRepository,
         private readonly ProductFieldApplier $fieldApplier,
-        private readonly StoreManagerInterface $storeManager
+        private readonly StoreManagerInterface $storeManager,
+        private readonly ProductCategoryLinker $categoryLinker
     ) {
     }
 
@@ -74,7 +77,9 @@ class ProductUpdate implements ToolInterface, UnderlyingAclAwareInterface
         return 'Partial update of a catalog product. Identify the product '
             . 'with either `id` or `sku`. Only fields you provide are '
             . 'touched; omit `website_ids` / `category_ids` to keep existing '
-            . 'assignments. Use `new_sku` to rename — URLs using the old SKU '
+            . 'assignments. `category_ids`, when given, REPLACES the product\'s '
+            . 'categories with exactly that list (`[]` removes all); to add or '
+            . 'remove single categories use `catalog.product.category.update`. Use `new_sku` to rename — URLs using the old SKU '
             . 'will 404. A product\'s `type_id` and `attribute_set_id` are '
             . 'fixed at creation and cannot be changed here, mirroring the '
             . 'admin UI. Saves at global/default scope unless `store_code` '
@@ -182,7 +187,9 @@ class ProductUpdate implements ToolInterface, UnderlyingAclAwareInterface
 
         $this->fieldApplier->applyOptional($product, $patch);
         $this->fieldApplier->applyWebsites($product, $patch);
-        $this->fieldApplier->applyCategoryIds($product, $patch);
+        // Categories are synced after the save through the category-link
+        // repository; a product save alone never removes assignments.
+        $categoryIds = $this->requestedCategoryIds($patch);
 
         // `/mcp` runs in the frontend area, so an unscoped save would write
         // store-view override rows and detach the attributes from default
@@ -193,6 +200,11 @@ class ProductUpdate implements ToolInterface, UnderlyingAclAwareInterface
 
         $saved = $this->productRepository->save($product);
 
+        $categorySync = null;
+        if ($categoryIds !== null) {
+            $categorySync = $this->categoryLinker->sync((string) $saved->getSku(), $categoryIds);
+        }
+
         $payload = [
             'entity_id' => (int) $saved->getId(),
             'sku' => (string) $saved->getSku(),
@@ -201,6 +213,11 @@ class ProductUpdate implements ToolInterface, UnderlyingAclAwareInterface
             'status' => $saved->getStatus() !== null ? (int) $saved->getStatus() : null,
             'visibility' => $saved->getVisibility() !== null ? (int) $saved->getVisibility() : null,
         ];
+        if ($categorySync !== null) {
+            $payload['category_ids'] = $categorySync['current'];
+            $payload['categories_added'] = $categorySync['added'];
+            $payload['categories_removed'] = $categorySync['removed'];
+        }
 
         $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         if ($json === false) {
@@ -215,6 +232,32 @@ class ProductUpdate implements ToolInterface, UnderlyingAclAwareInterface
                 'fields_changed' => array_keys($patch),
             ]
         );
+    }
+
+    /**
+     * Validated `category_ids` from the patch, or null when not supplied.
+     *
+     * @param array $patch
+     * @phpstan-param array<string, mixed> $patch
+     * @return array<int, int>|null
+     * @throws LocalizedException
+     */
+    private function requestedCategoryIds(array $patch): ?array
+    {
+        if (!array_key_exists('category_ids', $patch)) {
+            return null;
+        }
+        if (!is_array($patch['category_ids'])) {
+            throw new LocalizedException(__('category_ids must be an array of integers.'));
+        }
+        $ids = [];
+        foreach ($patch['category_ids'] as $id) {
+            if (!is_numeric($id) || (int) $id < 1) {
+                throw new LocalizedException(__('category_ids must contain only positive integer ids.'));
+            }
+            $ids[] = (int) $id;
+        }
+        return array_values(array_unique($ids));
     }
 
     /**

@@ -54,6 +54,7 @@ confirmation so MCP clients prompt before firing.
 | `catalog.product.create` | yes | Create a product. Required: sku, name, price, attribute_set_id, type_id, status, visibility (plus weight for physical types). Accepts top-level scalars (description, url_key, tax_class_id, meta_*) plus `custom_attributes`, `website_ids`, `category_ids`. Values are saved at global/default scope. |
 | `catalog.product.update` | yes | PATCH-style update by id or sku; only fields you provide are touched. Use `new_sku` to rename. Saves at global/default scope; pass `store_code` for a deliberate store-view override. |
 | `catalog.product.delete` | yes | Permanently delete a product. |
+| `catalog.product.category.update` | yes | Assign a product to categories (`add_category_ids`) and/or unassign it (`remove_category_ids`) by id or sku. Both lists in one call moves a product between categories. Other assignments are untouched; already-assigned adds and not-assigned removes are skipped, so it is safe to repeat. Returns categories before/after. Use this instead of `catalog.product.update` to remove a category. |
 
 ### Stock (write)
 

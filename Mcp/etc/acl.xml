@@ -73,6 +73,8 @@
                                       title="Tool: Update Product" sortOrder="201"/>
                             <resource id="Risecommerce_McpCatalogTools::tool_catalog_product_delete"
                                       title="Tool: Delete Product" sortOrder="202"/>
+                            <resource id="Risecommerce_McpCatalogTools::tool_catalog_product_category_update"
+                                      title="Tool: Update Product Categories" sortOrder="203"/>
                             <resource id="Risecommerce_McpCatalogTools::tool_catalog_category_create"
                                       title="Tool: Create Category" sortOrder="210"/>
                             <resource id="Risecommerce_McpCatalogTools::tool_catalog_category_update"
